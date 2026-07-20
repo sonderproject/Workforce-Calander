@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity Link — Operations Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#12171C;
+  --paper:#EDE9E1;
+  --rule:#C6BFB2;
+  --ink:#1C232B;
+  --muted:#6B7480;
+  --shoreline:#1F6F63;
+  --wrp:#8C3B1E;
+  --shelter:#3A5A9B;
+  --event:#7A3E86;
+  --ops:#6B7480;
+  --flag:#B8342A;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Mono',ui-monospace,monospace;
+  font-size:13px;line-height:1.45;
+}
+header{
+  background:var(--slate);color:var(--paper);
+  padding:22px 24px 18px;
+}
+h1{
+  font-family:'Archivo',sans-serif;font-weight:800;
+  font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;
+  margin:0;text-transform:uppercase;
+}
+.sub{font-size:12px;color:#9AA5B1;margin-top:4px;letter-spacing:.04em}
+.bar{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  padding:12px 24px;border-bottom:1px solid var(--rule);
+  background:#E4DFD5;position:sticky;top:0;z-index:5;
+}
+.key{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+.count{margin-left:auto;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+main{padding:20px 24px 60px;max-width:1240px;margin:0 auto}
+h2{
+  font-family:'Archivo',sans-serif;font-weight:800;text-transform:uppercase;
+  font-size:15px;letter-spacing:.14em;margin:28px 0 10px;
+  padding-bottom:6px;border-bottom:2px solid var(--slate);
+}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.dow{
+  background:var(--slate);color:var(--paper);text-align:center;
+  padding:6px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  font-family:'Archivo',sans-serif;font-weight:600;
+}
+.cell{background:#F5F2EB;min-height:120px;padding:6px 7px;position:relative}
+.cell.off{background:#E8E4DB}
+.cell.pastplan{background:#F5F2EB}
+.num{font-family:'Archivo',sans-serif;font-weight:600;font-size:15px;color:var(--muted)}
+.cell.active .num{color:var(--slate)}
+.cell.milestone{box-shadow:inset 0 0 0 2px var(--slate)}
+.tag{
+  display:block;width:100%;text-align:left;border:0;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.3;
+  padding:3px 5px;margin-top:3px;border-radius:2px;color:#fff;
+  border-left:3px solid rgba(0,0,0,.28);
+}
+.tag:hover{filter:brightness(1.12)}
+.tag.shoreline{background:var(--shoreline)}
+.tag.wrp{background:var(--wrp)}
+.tag.shelter{background:var(--shelter)}
+.tag.event{background:var(--event)}
+.tag.ops{background:var(--ops)}
+.tag.deadline{background:var(--flag)}
+.done{font-size:9.5px;color:var(--muted);margin-top:4px;letter-spacing:.05em}
+
+/* detail panel */
+.panel{
+  position:fixed;inset:auto 0 0 0;top:0;background:rgba(18,23,28,.55);
+  display:none;z-index:20;
+}
+.panel.open{display:block}
+.sheet{
+  position:absolute;right:0;top:0;bottom:0;width:min(480px,100%);
+  background:var(--paper);overflow-y:auto;padding:20px 22px 50px;
+  border-left:3px solid var(--slate);
+}
+.sheet h3{
+  font-family:'Archivo',sans-serif;font-weight:800;text-transform:uppercase;
+  letter-spacing:.02em;font-size:20px;margin:0 0 2px;
+}
+.sheet .date-sub{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+.close{position:absolute;right:16px;top:16px;background:none;border:1px solid var(--rule);
+  cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:3px 8px;border-radius:2px}
+.blk{margin-bottom:18px}
+.blk h4{
+  font-family:'Archivo',sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  margin:0 0 7px;padding-bottom:4px;border-bottom:1px solid var(--rule);
+}
+.blk h4 span{padding:1px 5px;border-radius:2px;color:#fff;margin-right:6px}
+label.item{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer;font-size:12px}
+label.item input{margin-top:3px;accent-color:var(--slate);flex:none}
+label.item.checked span.txt{text-decoration:line-through;color:var(--muted)}
+.who{font-size:9.5px;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.note{
+  font-family:'Newsreader',serif;font-size:14px;line-height:1.5;
+  background:#E4DFD5;border-left:3px solid var(--flag);padding:9px 12px;margin-bottom:16px;
+}
+.rhythm{
+  margin-top:34px;padding:16px 18px;background:var(--slate);color:var(--paper);
+}
+.rhythm h3{font-family:'Archivo',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12px;margin:0 0 10px}
+.rhythm div{margin-bottom:7px;font-size:12px;color:#C9D1D9}
+.rhythm b{color:#fff}
+@media (max-width:720px){
+  .cell{min-height:74px}
+  .tag{font-size:0;padding:0;height:7px;margin-top:2px}
+  main{padding:14px 10px 50px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Opportunity Link — Operations Calendar</h1>
+  <div class="sub">July 21 – August 31, 2026 &nbsp;·&nbsp; Tap any day to open its checklist</div>
+</header>
+
+<div class="bar">
+  <span class="key"><i class="dot" style="background:var(--shoreline)"></i>Shoreline</span>
+  <span class="key"><i class="dot" style="background:var(--wrp)"></i>WRP</span>
+  <span class="key"><i class="dot" style="background:var(--shelter)"></i>Shelter</span>
+  <span class="key"><i class="dot" style="background:var(--event)"></i>Events</span>
+  <span class="key"><i class="dot" style="background:var(--ops)"></i>Ops / Staff</span>
+  <span class="key"><i class="dot" style="background:var(--flag)"></i>Hard deadline</span>
+  <span class="count" id="count"></span>
+</div>
+
+<main>
+  <h2>July 2026</h2>
+  <div class="grid" id="jul"></div>
+  <h2>August 2026</h2>
+  <div class="grid" id="aug"></div>
+
+  <div class="rhythm">
+    <h3>Standing meeting rhythm</h3>
+    <div><b>Monday, 20 min — Operations:</b> programs this week · participant needs · recruitment numbers · partner confirmations · supplies &amp; transport · staff assignments · deadlines</div>
+    <div><b>Wednesday, 15 min — Progress check:</b> what's done · immediate barriers · event readiness · clients needing follow-up</div>
+    <div><b>Friday, 30 min — Closeout:</b> attendance · new enrollments · services delivered · employment progress · problems · upcoming deadlines · leadership update</div>
+  </div>
+</main>
+
+<div class="panel" id="panel">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+const CAT={shoreline:'Shoreline',wrp:'WRP',shelter:'Shelter',event:'Event',ops:'Ops',deadline:'Deadline'};
+const COLOR={shoreline:'#1F6F63',wrp:'#8C3B1E',shelter:'#3A5A9B',event:'#7A3E86',ops:'#6B7480',deadline:'#B8342A'};
+
+const DATA={
+'2026-07-21':{note:'Decide today with your partner: Solar Recharge date · exact M/W/F program hours · who leads Tools Training · Bonnie = coordinator or participant-support assistant.',blocks:[
+ {c:'shoreline',t:'Shoreline — West & Kase',items:[['Take West to obtain birth certificate','D'],['Confirm remaining ID/documents needed','D'],['Record expected birth-certificate delivery date','D'],['Decide if missing docs affect July 27 start','D'],['Call Kase — confirm onboarding date & time','D'],['Confirm Kase transportation','D'],['Send Kase ID/clothing/paperwork/arrival instructions','D']]},
+ {c:'shelter',t:'Shelter programming setup',items:[['Confirm shelter expectations for M/W/F','D+BP'],['Confirm room/area and available hours','D+BP'],['Confirm restrictions: attendance, food, outside providers, security, storage, equipment','D+BP']]},
+ {c:'wrp',t:'WRP recruitment — start now',items:[['Build list of 20+ candidates','D+BP'],['Talk to shelter case managers & floor staff','D+BP'],['Post "Next WRP Cohort Starts August 10"','B'],['Begin short interest screenings — 10 seats','D+BP']]},
+ {c:'ops',t:'Operations',items:[['Define Bonnie’s initial duties','D+BP'],['Create the shared Opportunity Link calendar','B']]}]},
+
+'2026-07-22':{note:'Do not distribute solar equipment yet — eligibility and distribution rules aren’t set.',blocks:[
+ {c:'shelter',t:'First Wellness Wednesday',items:[['Opportunity Link introduction','D+BP'],['5-minute wellness check-in','D+BP'],['Stress, conflict & healthy coping discussion','D+BP'],['Solar charger / power-bank demonstration','D+BP'],['WRP recruitment announcement','D+BP'],['Run sign-up table for upcoming programs','B']]},
+ {c:'event',t:'Solar Recharge — lock the decisions',items:[['Event date','D+BP'],['Number of participants','D+BP'],['Eligibility requirements','D+BP'],['Incentive vs. loan vs. permanent give','D+BP'],['Required activity before receiving equipment','D+BP'],['Participant acknowledgment form','D+BP'],['Staff responsible for inventory','D+BP'],['Replacement policy','D+BP'],['Safety & charging instructions','D+BP']]}]},
+
+'2026-07-23':{note:'Shoreline onboarding is confirmed for 1:30 PM.',blocks:[
+ {c:'shoreline',t:'Before onboarding',items:[['Confirm every attending participant','D'],['Confirm transportation','D'],['Verify required documentation','D'],['Brief participants: dress code, PPE, location, supervisor, start time, July 27 transport','D']]},
+ {c:'shoreline',t:'After onboarding',items:[['Document who completed onboarding','B'],['Flag anyone with an outstanding requirement','D'],['Send status update to leadership / Shoreline contact','D']]},
+ {c:'deadline',t:'Deadline — Ketra details confirmed',items:[['Purpose, services, expected attendance, eligibility','D'],['Space, staffing, tables/chairs/canopy/electricity','D'],['Supplies OL provides, referral responsibilities','D'],['Marketing language, registration, partner setup time','D']]}]},
+
+'2026-07-24':{blocks:[
+ {c:'shoreline',t:'Final readiness check — each participant',items:[['Onboarding completed','D'],['Identification verified','D'],['Birth certificate issue resolved','D'],['Transportation confirmed','D'],['Start time confirmed','D'],['Dress code / PPE reviewed','D'],['Supervisor information provided','D'],['Emergency contact documented','B']]},
+ {c:'shelter',t:'Opportunity Link Access Day',items:[['WRP applications','D+BP+B'],['Resume assistance','D+BP'],['Document-readiness review','D+BP'],['Certification interest forms','B'],['Job-search assistance — use hospitality postings as live examples','D'],['Referrals & appointment scheduling','B'],['Shoreline follow-up','D']]}]},
+
+'2026-07-27':{blocks:[
+ {c:'shoreline',t:'Shoreline participants START',items:[['Confirm all participants arrived','D'],['Monitor attendance & performance','D']]},
+ {c:'shelter',t:'Launch Workforce Monday',items:[['15 min welcome & announcements','D+BP'],['30 min main workshop','D+BP'],['30 min practical activity','D+BP'],['30–60 min individual assistance & enrollment','D+BP']]},
+ {c:'deadline',t:'Decisions & deadlines due',items:[['Internal support decision for Bed Recovery Event','D+BP'],['Confirm Hep C provider logistics','D']]},
+ {c:'ops',t:'Bonnie — Week 1: orientation & observation',items:[['Mission, services, WRP overview','D+BP'],['Shelter operations & confidentiality','D+BP'],['Documentation expectations & participant boundaries','D+BP'],['Calendar and scheduling systems','D+BP'],['Observe client intake and programming','B']]}]},
+
+'2026-07-29':{blocks:[
+ {c:'shelter',t:'Wellness Wednesday',items:[['Run Solar Recharge Event OR final prep — per July 22 decision','D+BP']]},
+ {c:'wrp',t:'Recruitment — Week 1 awareness',items:[['Flyers posted','B'],['Shelter announcements made','B'],['Case-manager referrals collected','D+BP']]}]},
+
+'2026-07-31':{blocks:[
+ {c:'shelter',t:'Opportunity Link Friday',items:[['Applications & enrollment','B'],['Resume review & job leads','D+BP'],['Document assistance & follow-up appointments','B']]},
+ {c:'deadline',t:'Deadlines due',items:[['Bed Recovery flyer & announcements ready','B'],['Hep C site requirements confirmed','D']]},
+ {c:'ops',t:'Tools Training',items:[['Begin drafting curriculum','Lead']]}]},
+
+'2026-08-03':{blocks:[
+ {c:'shelter',t:'Workforce Monday',items:[['Run session','D+BP']]},
+ {c:'wrp',t:'Recruitment — Week 2 qualification',items:[['Individual interviews','D+BP'],['Review employment goals','D+BP'],['Assess schedule availability','D+BP'],['Identify documentation barriers','D+BP'],['Identify transportation needs','B'],['Explain attendance expectations','D+BP']]},
+ {c:'event',t:'Hep C event',items:[['Begin promotion','B']]},
+ {c:'ops',t:'Bonnie — Week 2: supported practice',items:[['Conduct basic interest screenings','B'],['Manage sign-in sheets','B'],['Make reminder calls','B'],['Update program calendar','B'],['Prepare workshop materials','B']]}]},
+
+'2026-08-05':{blocks:[
+ {c:'shelter',t:'Wellness Wednesday',items:[['Solar Recharge Event if scheduled here — welcome, stress reflection, coping activity, equipment demo, safety instructions, distribution, WRP sign-up','D+BP']]}]},
+
+'2026-08-06':{blocks:[
+ {c:'deadline',t:'Deadline',items:[['Bed Recovery supplies confirmed','B']]},
+ {c:'wrp',t:'Cohort selection',items:[['Build primary participant list','D+BP'],['Build alternate list','D+BP']]}]},
+
+'2026-08-07':{note:'Two hard deadlines land today — curriculum complete and cohort finalized.',blocks:[
+ {c:'deadline',t:'Tools Training curriculum COMPLETE',items:[['Instructor outline','Lead'],['Participant handout','Lead'],['Tool inventory','Lead'],['Safety rules','Lead'],['Attendance sheet','B'],['Skills checklist','Lead'],['Pre- and post-assessment','Lead'],['Completion certificate / participation record','B'],['Supply & replacement budget','D+BP']]},
+ {c:'deadline',t:'WRP enrollment FINAL',items:[['Finalize 10 participants','D+BP'],['Select 3–5 alternates','D+BP'],['Complete intake documents','B'],['Confirm contact information','B'],['Resolve transportation issues','D'],['Provide written schedules','B'],['Conduct orientation','D+BP']]},
+ {c:'shelter',t:'Opportunity Link Friday',items:[['Open services & follow-up','D+BP+B']]}]},
+
+'2026-08-10':{blocks:[
+ {c:'wrp',t:'WRP COHORT BEGINS',items:[['Confirm all 10 participants present','D+BP'],['Run day one','D+BP']]},
+ {c:'shelter',t:'Workforce Monday',items:[['Run session','D+BP']]},
+ {c:'ops',t:'Bonnie — Week 3: assigned ownership',items:[['Owns calendar updates','B'],['Owns attendance tracking','B'],['Owns recruitment follow-up','B'],['Owns event confirmation calls','B'],['Owns workshop setup','B'],['Owns weekly program summary','B']]}]},
+
+'2026-08-11':{blocks:[
+ {c:'deadline',t:'Deadline',items:[['Bed Recovery final staffing & logistics check','D+BP']]}]},
+
+'2026-08-12':{blocks:[
+ {c:'shelter',t:'Wellness Wednesday',items:[['Run session','D+BP']]},
+ {c:'wrp',t:'Cohort support',items:[['Address transportation barriers','D'],['Address engagement barriers','D+BP']]}]},
+
+'2026-08-13':{note:'Bed Recovery Event — 11:00 AM to 2:00 PM.',blocks:[
+ {c:'event',t:'Bed Recovery Event',items:[['Event promotion','B'],['Participant registration','B'],['Sign-in & attendance','B'],['Staffing support','D+BP'],['Referral table','D+BP'],['WRP recruitment','D+BP'],['Employment-resource table','D+BP'],['Water / refreshments','B'],['Setup & breakdown','B'],['Follow-up scheduling','B']]}]},
+
+'2026-08-14':{blocks:[
+ {c:'shelter',t:'Opportunity Link Friday',items:[['Open services & follow-up','D+BP+B']]},
+ {c:'wrp',t:'Review',items:[['Complete week-one cohort review','D+BP']]}]},
+
+'2026-08-17':{blocks:[
+ {c:'shelter',t:'Workforce Monday',items:[['Run session','D+BP']]},
+ {c:'wrp',t:'Review',items:[['Review WRP attendance and progress','D']]},
+ {c:'deadline',t:'Hep C — final logistics meeting',items:[['Confirm provider, flow, setup, vehicle access','D']]}]},
+
+'2026-08-19':{blocks:[
+ {c:'shelter',t:'Wellness Wednesday',items:[['Run session','D+BP']]}]},
+
+'2026-08-21':{blocks:[
+ {c:'event',t:'Hepatitis C Testing Event',items:[['Promote testing','B'],['Coordinate participant flow','D+BP'],['Sign-in support if allowed','B'],['Protect medical privacy','D'],['Separate Opportunity Link info table','B'],['Schedule employment / support appointments','B'],['Water & waiting-area support','B'],['Coordinate setup and vehicle access','D'],['Confirm biohazard/medical responsibility stays with provider','D']]}]},
+
+'2026-08-24':{blocks:[
+ {c:'deadline',t:'Deadline',items:[['Hep C follow-up report submitted','D']]},
+ {c:'shelter',t:'Workforce Monday',items:[['Run session','D+BP']]},
+ {c:'shoreline',t:'Review',items:[['Review Shoreline participant progress','D']]}]},
+
+'2026-08-26':{blocks:[
+ {c:'shelter',t:'Wellness Wednesday',items:[['Run session','D+BP']]},
+ {c:'wrp',t:'Review',items:[['Review WRP attendance and outcomes','D+BP']]}]},
+
+'2026-08-28':{blocks:[
+ {c:'shelter',t:'Opportunity Link Friday',items:[['Open services & follow-up','D+BP+B']]},
+ {c:'ops',t:'Evaluation',items:[['Evaluate shelter programming participation','D+BP'],['Bonnie Week 4 review: accuracy, communication, reliability, client engagement, confidentiality, follow-through, prioritization, training gaps','D+BP']]}]},
+
+'2026-08-31':{note:'Month-end wrap. Report metrics: Shoreline onboarded/started/retained · programs delivered · M/W/F attendance · Wellness participation · solar equipment distributed · WRP recruited/enrolled/attendance · Bed Recovery attendance · Hep C participation · referrals generated · Bonnie milestones · Tools Training complete · participant outcomes.',blocks:[
+ {c:'ops',t:'September planning',items:[['Determine September programming','D+BP'],['Identify needed partners','D+BP'],['Submit leadership summary','D (draft: B)'],['Finalize recurring September calendar','B']]}]}
+};
+
+const MILESTONES=['2026-07-23','2026-07-27','2026-08-07','2026-08-10','2026-08-13','2026-08-21'];
+const state={};
+
+function dowIdx(y,m,d){return new Date(y,m-1,d).getDay();}
+function key(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function longDate(k){
+  const[y,m,d]=k.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+function totalFor(k){return (DATA[k]?.blocks||[]).reduce((n,b)=>n+b.items.length,0);}
+function doneFor(k){return Object.keys(state).filter(id=>id.startsWith(k)&&state[id]).length;}
+
+function buildMonth(el,y,m,days){
+  const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  const lead=dowIdx(y,m,1);
+  for(let i=0;i<lead;i++)h+='<div class="cell off"></div>';
+  for(let d=1;d<=days;d++){
+    const k=key(y,m,d),data=DATA[k];
+    const cls=['cell'];
+    if(data)cls.push('active');
+    if(MILESTONES.includes(k))cls.push('milestone');
+    let tags='';
+    if(data){
+      const cats=[...new Set(data.blocks.map(b=>b.c))];
+      tags=cats.map(c=>`<button class="tag ${c}" data-k="${k}">${CAT[c]}</button>`).join('');
+      tags+=`<div class="done" data-done="${k}"></div>`;
+    }
+    h+=`<div class="${cls.join(' ')}" data-cell="${k}"><div class="num">${d}</div>${tags}</div>`;
+  }
+  el.innerHTML=h;
+}
+
+function refresh(){
+  document.querySelectorAll('[data-done]').forEach(el=>{
+    const k=el.getAttribute('data-done'),t=totalFor(k),dn=doneFor(k);
+    el.textContent=dn+'/'+t+(dn===t?' ✓':'');
+    el.style.color=dn===t?'#1F6F63':'';
+  });
+  let T=0,D=0;
+  Object.keys(DATA).forEach(k=>{T+=totalFor(k);D+=doneFor(k);});
+  document.getElementById('count').textContent=D+' of '+T+' tasks complete';
+}
+
+function openDay(k){
+  const data=DATA[k];if(!data)return;
+  const sheet=document.getElementById('sheet');
+  let h=`<button class="close" id="closeBtn">Close</button>
+    <h3>${longDate(k).split(',')[0]}</h3>
+    <div class="date-sub">${longDate(k)}</div>`;
+  if(data.note)h+=`<div class="note">${data.note}</div>`;
+  data.blocks.forEach((b,bi)=>{
+    h+=`<div class="blk"><h4><span style="background:${COLOR[b.c]}">${CAT[b.c]}</span>${b.t}</h4>`;
+    b.items.forEach((it,ii)=>{
+      const id=k+'|'+bi+'|'+ii;
+      const on=state[id]?'checked':'';
+      h+=`<label class="item ${on?'checked':''}"><input type="checkbox" data-id="${id}" ${on}>
+        <span class="txt">${it[0]}</span><span class="who">${it[1]}</span></label>`;
+    });
+    h+='</div>';
+  });
+  sheet.innerHTML=h;
+  document.getElementById('panel').classList.add('open');
+}
+
+buildMonth(document.getElementById('jul'),2026,7,31);
+buildMonth(document.getElementById('aug'),2026,8,31);
+refresh();
+
+document.addEventListener('click',e=>{
+  const cell=e.target.closest('[data-cell]');
+  if(cell&&DATA[cell.getAttribute('data-cell')]){openDay(cell.getAttribute('data-cell'));return;}
+  if(e.target.id==='closeBtn'||e.target.id==='panel'){document.getElementById('panel').classList.remove('open');}
+});
+document.addEventListener('change',e=>{
+  const cb=e.target.closest('input[type=checkbox]');
+  if(!cb)return;
+  state[cb.getAttribute('data-id')]=cb.checked;
+  cb.closest('label').classList.toggle('checked',cb.checked);
+  refresh();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('panel').classList.remove('open');});
+</script>
+</body>
+</html>
