@@ -139,8 +139,25 @@ label.item.checked span.txt{text-decoration:line-through;color:var(--muted)}
 }
 .sheetactions{display:none;gap:8px;margin:6px 0 18px}
 body.editing .sheetactions{display:flex;flex-wrap:wrap}
+.howto{
+  margin-top:34px;padding:18px 20px 20px;background:#E4DFD5;border:1px solid var(--rule);
+  border-top:4px solid var(--shoreline);
+}
+.howto h3{
+  font-family:'Archivo',sans-serif;font-weight:800;text-transform:uppercase;
+  letter-spacing:.14em;font-size:13px;margin:0 0 14px;color:var(--slate);
+}
+.howcols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.howcard h5{
+  font-family:'Archivo',sans-serif;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;font-size:11px;margin:0 0 6px;color:var(--shoreline);
+  padding-bottom:5px;border-bottom:1px solid var(--rule);
+}
+.howcard p{margin:0;font-size:12px;line-height:1.55;color:var(--ink)}
+.howcard code{background:#F5F2EB;border:1px solid var(--rule);padding:1px 4px;border-radius:2px;font-size:11px}
+@media (max-width:720px){.howcols{grid-template-columns:1fr}}
 .rhythm{
-  margin-top:34px;padding:16px 18px;background:var(--slate);color:var(--paper);
+  margin-top:20px;padding:16px 18px;background:var(--slate);color:var(--paper);
 }
 .rhythm h3{font-family:'Archivo',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12px;margin:0 0 10px}
 .rhythm div{margin-bottom:7px;font-size:12px;color:#C9D1D9}
@@ -212,6 +229,24 @@ body.editing .sheetactions{display:flex;flex-wrap:wrap}
   <div class="grid" id="jul"></div>
   <h2>August 2026</h2>
   <div class="grid" id="aug"></div>
+
+  <div class="howto">
+    <h3>How to use this calendar</h3>
+    <div class="howcols">
+      <div class="howcard">
+        <h5>Daily use</h5>
+        <p>Tap any highlighted day to open its checklist. Tick items off as you go — the day and the top-bar counter show your progress. Your check-offs are saved automatically in this browser.</p>
+      </div>
+      <div class="howcard">
+        <h5>Add / change / remove events</h5>
+        <p><b>+ New event</b> adds an event to any day. Press <b>Edit</b> to turn on editing: then click an empty day to add to it, or use the <b>Edit</b> / <b>Delete</b> buttons on any event. In the form, put one checklist task per line, with an optional owner after a “ | ” (e.g. <code>Confirm transportation | D</code>).</p>
+      </div>
+      <div class="howcard">
+        <h5>Sharing with the team</h5>
+        <p>Edits save only in <b>your</b> browser. To share, click <b>Export</b> to download the schedule as a file, then send it to teammates. They click <b>Import</b> and pick that file to see the same calendar. Import <b>replaces</b> everything — so pick one person to keep the master copy and re-export when it changes.</p>
+      </div>
+    </div>
+  </div>
 
   <div class="rhythm">
     <h3>Standing meeting rhythm</h3>
