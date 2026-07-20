@@ -200,6 +200,9 @@ body.editing .sheetactions{display:flex;flex-wrap:wrap}
     <span class="count" id="count"></span>
     <button class="btn primary" id="addBtn">+ New event</button>
     <button class="btn" id="editToggle">Edit</button>
+    <button class="btn" id="exportBtn">Export</button>
+    <button class="btn" id="importBtn">Import</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
   </span>
 </div>
 
@@ -570,6 +573,50 @@ document.getElementById('editToggle').addEventListener('click',e=>{
   e.target.textContent=document.body.classList.contains('editing')?'Done':'Edit';
 });
 document.getElementById('addBtn').addEventListener('click',()=>openEditor(null,openKey||''));
+
+/* ---------- export / import ---------- */
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const payload={
+    version:1,
+    exported:new Date().toISOString(),
+    data:DATA,
+    milestones:MILESTONES,
+    state:state
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='opportunity-link-calendar-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const p=JSON.parse(reader.result);
+      const nextData=p.data||p; // accept a bare data object too
+      if(!nextData||typeof nextData!=='object')throw new Error('No calendar data found');
+      if(!confirm('Import this schedule? It will replace the calendar currently in this browser.'))return;
+      DATA=nextData;
+      MILESTONES=Array.isArray(p.milestones)?p.milestones:DEFAULT_MILESTONES.slice();
+      state=(p.state&&typeof p.state==='object')?p.state:{};
+      saveData();saveState();
+      closeDay();
+      renderCalendar();
+      alert('Schedule imported.');
+    }catch(err){
+      alert('Could not import that file: '+err.message);
+    }finally{
+      e.target.value='';
+    }
+  };
+  reader.readAsText(file);
+});
 
 document.addEventListener('click',e=>{
   // add-to-day button inside sheet
