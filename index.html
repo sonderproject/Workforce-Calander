@@ -42,8 +42,26 @@ h1{
 }
 .key{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
-.count{margin-left:auto;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.count{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.btn{
+  font-family:'Archivo',sans-serif;font-weight:600;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;cursor:pointer;padding:6px 11px;border-radius:2px;
+  border:1px solid var(--slate);background:var(--paper);color:var(--slate);
+}
+.btn:hover{background:var(--slate);color:var(--paper)}
+.btn.primary{background:var(--slate);color:var(--paper)}
+.btn.primary:hover{filter:brightness(1.3)}
+.btn.on{background:var(--shoreline);color:#fff;border-color:var(--shoreline)}
+.btn.danger{border-color:var(--flag);color:var(--flag)}
+.btn.danger:hover{background:var(--flag);color:#fff}
+.btn.tiny{font-size:9px;padding:3px 7px;letter-spacing:.08em}
 main{padding:20px 24px 60px;max-width:1240px;margin:0 auto}
+.editnote{
+  display:none;font-size:11px;color:var(--muted);letter-spacing:.04em;
+  margin:0 0 6px;padding:8px 12px;background:#E4DFD5;border-left:3px solid var(--shoreline);
+}
+body.editing .editnote{display:block}
 h2{
   font-family:'Archivo',sans-serif;font-weight:800;text-transform:uppercase;
   font-size:15px;letter-spacing:.14em;margin:28px 0 10px;
@@ -61,6 +79,13 @@ h2{
 .num{font-family:'Archivo',sans-serif;font-weight:600;font-size:15px;color:var(--muted)}
 .cell.active .num{color:var(--slate)}
 .cell.milestone{box-shadow:inset 0 0 0 2px var(--slate)}
+body.editing .cell:not(.off){cursor:pointer;outline:1px dashed transparent}
+body.editing .cell:not(.off):hover{outline-color:var(--shoreline);background:#EEF3F0}
+.addhint{
+  display:none;font-size:9px;letter-spacing:.08em;color:var(--shoreline);
+  text-transform:uppercase;margin-top:4px;font-family:'Archivo',sans-serif;font-weight:600;
+}
+body.editing .cell:not(.off):not(.active):hover .addhint{display:block}
 .tag{
   display:block;width:100%;text-align:left;border:0;cursor:pointer;
   font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.3;
@@ -98,25 +123,62 @@ h2{
 .blk h4{
   font-family:'Archivo',sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
   margin:0 0 7px;padding-bottom:4px;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:6px;
 }
-.blk h4 span{padding:1px 5px;border-radius:2px;color:#fff;margin-right:6px}
+.blk h4 span.cattag{padding:1px 5px;border-radius:2px;color:#fff}
+.blk h4 .title{flex:1}
+.blk h4 .blkedit{display:none;gap:5px}
+body.editing .blk h4 .blkedit{display:flex}
 label.item{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer;font-size:12px}
 label.item input{margin-top:3px;accent-color:var(--slate);flex:none}
 label.item.checked span.txt{text-decoration:line-through;color:var(--muted)}
-.who{font-size:9.5px;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.who{font-size:9.5px;color:var(--muted);letter-spacing:.08em;white-space:nowrap;margin-left:auto}
 .note{
   font-family:'Newsreader',serif;font-size:14px;line-height:1.5;
   background:#E4DFD5;border-left:3px solid var(--flag);padding:9px 12px;margin-bottom:16px;
 }
+.sheetactions{display:none;gap:8px;margin:6px 0 18px}
+body.editing .sheetactions{display:flex;flex-wrap:wrap}
 .rhythm{
   margin-top:34px;padding:16px 18px;background:var(--slate);color:var(--paper);
 }
 .rhythm h3{font-family:'Archivo',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12px;margin:0 0 10px}
 .rhythm div{margin-bottom:7px;font-size:12px;color:#C9D1D9}
 .rhythm b{color:#fff}
+
+/* editor modal */
+.editor{
+  position:fixed;inset:0;background:rgba(18,23,28,.6);display:none;
+  z-index:40;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;
+}
+.editor.open{display:flex}
+.editcard{
+  background:var(--paper);width:min(560px,100%);border:1px solid var(--slate);
+  border-top:4px solid var(--slate);padding:22px 24px 26px;
+}
+.editcard h3{
+  font-family:'Archivo',sans-serif;font-weight:800;text-transform:uppercase;
+  letter-spacing:.02em;font-size:18px;margin:0 0 18px;
+}
+.field{margin-bottom:14px}
+.field label{
+  display:block;font-family:'Archivo',sans-serif;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:5px;
+}
+.field input,.field select,.field textarea{
+  width:100%;font-family:'IBM Plex Mono',monospace;font-size:13px;
+  padding:8px 10px;border:1px solid var(--rule);background:#F5F2EB;color:var(--ink);border-radius:2px;
+}
+.field textarea{resize:vertical;line-height:1.5}
+.field .hint{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.row2{display:flex;gap:12px}
+.row2 .field{flex:1}
+.editbtns{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.editbtns .spacer{flex:1}
 @media (max-width:720px){
   .cell{min-height:74px}
   .tag{font-size:0;padding:0;height:7px;margin-top:2px}
+  body.editing .tag{font-size:10.5px;padding:3px 5px;height:auto}
   main{padding:14px 10px 50px}
 }
 </style>
@@ -134,10 +196,15 @@ label.item.checked span.txt{text-decoration:line-through;color:var(--muted)}
   <span class="key"><i class="dot" style="background:var(--event)"></i>Events</span>
   <span class="key"><i class="dot" style="background:var(--ops)"></i>Ops / Staff</span>
   <span class="key"><i class="dot" style="background:var(--flag)"></i>Hard deadline</span>
-  <span class="count" id="count"></span>
+  <span class="tools">
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="addBtn">+ New event</button>
+    <button class="btn" id="editToggle">Edit</button>
+  </span>
 </div>
 
 <main>
+  <div class="editnote">Editing on — click any day to add an event there, or use the Edit / Delete controls inside a day. Changes save automatically in this browser.</div>
   <h2>July 2026</h2>
   <div class="grid" id="jul"></div>
   <h2>August 2026</h2>
@@ -155,11 +222,57 @@ label.item.checked span.txt{text-decoration:line-through;color:var(--muted)}
   <div class="sheet" id="sheet"></div>
 </div>
 
+<!-- add / edit event modal -->
+<div class="editor" id="editor">
+  <div class="editcard">
+    <h3 id="editHeading">New event</h3>
+    <div class="row2">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="fDate" min="2026-07-01" max="2026-08-31">
+      </div>
+      <div class="field">
+        <label>Track</label>
+        <select id="fCat">
+          <option value="shoreline">Shoreline</option>
+          <option value="wrp">WRP</option>
+          <option value="shelter">Shelter</option>
+          <option value="event">Event</option>
+          <option value="ops">Ops</option>
+          <option value="deadline">Deadline</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Event title</label>
+      <input type="text" id="fTitle" placeholder="e.g. Workforce Monday">
+    </div>
+    <div class="field">
+      <label>Checklist items</label>
+      <textarea id="fItems" rows="6" placeholder="One task per line.
+Add an owner after a pipe, e.g.:
+Confirm transportation | D
+Run session | D+BP"></textarea>
+      <div class="hint">One task per line. Optional owner after “ | ” (e.g. D, BP, B, Lead).</div>
+    </div>
+    <div class="field">
+      <label>Day note (optional — applies to the whole day)</label>
+      <textarea id="fNote" rows="2" placeholder="Highlighted banner shown at the top of this day."></textarea>
+    </div>
+    <div class="editbtns">
+      <button class="btn danger" id="deleteBtn">Delete event</button>
+      <span class="spacer"></span>
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="saveBtn">Save event</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const CAT={shoreline:'Shoreline',wrp:'WRP',shelter:'Shelter',event:'Event',ops:'Ops',deadline:'Deadline'};
 const COLOR={shoreline:'#1F6F63',wrp:'#8C3B1E',shelter:'#3A5A9B',event:'#7A3E86',ops:'#6B7480',deadline:'#B8342A'};
 
-const DATA={
+const DEFAULT_DATA={
 '2026-07-21':{note:'Decide today with your partner: Solar Recharge date · exact M/W/F program hours · who leads Tools Training · Bonnie = coordinator or participant-support assistant.',blocks:[
  {c:'shoreline',t:'Shoreline — West & Kase',items:[['Take West to obtain birth certificate','D'],['Confirm remaining ID/documents needed','D'],['Record expected birth-certificate delivery date','D'],['Decide if missing docs affect July 27 start','D'],['Call Kase — confirm onboarding date & time','D'],['Confirm Kase transportation','D'],['Send Kase ID/clothing/paperwork/arrival instructions','D']]},
  {c:'shelter',t:'Shelter programming setup',items:[['Confirm shelter expectations for M/W/F','D+BP'],['Confirm room/area and available hours','D+BP'],['Confirm restrictions: attendance, food, outside providers, security, storage, equipment','D+BP']]},
@@ -259,9 +372,27 @@ const DATA={
  {c:'ops',t:'September planning',items:[['Determine September programming','D+BP'],['Identify needed partners','D+BP'],['Submit leadership summary','D (draft: B)'],['Finalize recurring September calendar','B']]}]}
 };
 
-const MILESTONES=['2026-07-23','2026-07-27','2026-08-07','2026-08-10','2026-08-13','2026-08-21'];
-const state={};
+const DEFAULT_MILESTONES=['2026-07-23','2026-07-27','2026-08-07','2026-08-10','2026-08-13','2026-08-21'];
 
+/* ---------- persistence ---------- */
+const LS_DATA='ol_calendar_data_v1';
+const LS_STATE='ol_calendar_state_v1';
+let DATA, state={}, MILESTONES=DEFAULT_MILESTONES.slice();
+
+function loadAll(){
+  try{
+    const raw=localStorage.getItem(LS_DATA);
+    DATA=raw?JSON.parse(raw):structuredClone(DEFAULT_DATA);
+  }catch(e){DATA=structuredClone(DEFAULT_DATA);}
+  try{
+    const raw=localStorage.getItem(LS_STATE);
+    state=raw?JSON.parse(raw):{};
+  }catch(e){state={};}
+}
+function saveData(){try{localStorage.setItem(LS_DATA,JSON.stringify(DATA));}catch(e){}}
+function saveState(){try{localStorage.setItem(LS_STATE,JSON.stringify(state));}catch(e){}}
+
+/* ---------- helpers ---------- */
 function dowIdx(y,m,d){return new Date(y,m-1,d).getDay();}
 function key(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
 function longDate(k){
@@ -269,8 +400,9 @@ function longDate(k){
   return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 }
 function totalFor(k){return (DATA[k]?.blocks||[]).reduce((n,b)=>n+b.items.length,0);}
-function doneFor(k){return Object.keys(state).filter(id=>id.startsWith(k)&&state[id]).length;}
+function doneFor(k){return Object.keys(state).filter(id=>id.startsWith(k+'|')&&state[id]).length;}
 
+/* ---------- calendar render ---------- */
 function buildMonth(el,y,m,days){
   const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
@@ -279,68 +411,204 @@ function buildMonth(el,y,m,days){
   for(let d=1;d<=days;d++){
     const k=key(y,m,d),data=DATA[k];
     const cls=['cell'];
-    if(data)cls.push('active');
+    if(data&&data.blocks&&data.blocks.length)cls.push('active');
     if(MILESTONES.includes(k))cls.push('milestone');
     let tags='';
-    if(data){
+    if(data&&data.blocks&&data.blocks.length){
       const cats=[...new Set(data.blocks.map(b=>b.c))];
       tags=cats.map(c=>`<button class="tag ${c}" data-k="${k}">${CAT[c]}</button>`).join('');
       tags+=`<div class="done" data-done="${k}"></div>`;
     }
+    tags+=`<div class="addhint">+ Add event</div>`;
     h+=`<div class="${cls.join(' ')}" data-cell="${k}"><div class="num">${d}</div>${tags}</div>`;
   }
   el.innerHTML=h;
 }
-
+function renderCalendar(){
+  buildMonth(document.getElementById('jul'),2026,7,31);
+  buildMonth(document.getElementById('aug'),2026,8,31);
+  refresh();
+}
 function refresh(){
   document.querySelectorAll('[data-done]').forEach(el=>{
     const k=el.getAttribute('data-done'),t=totalFor(k),dn=doneFor(k);
-    el.textContent=dn+'/'+t+(dn===t?' ✓':'');
-    el.style.color=dn===t?'#1F6F63':'';
+    el.textContent=t?(dn+'/'+t+(dn===t?' ✓':'')):'';
+    el.style.color=dn===t&&t?'#1F6F63':'';
   });
   let T=0,D=0;
   Object.keys(DATA).forEach(k=>{T+=totalFor(k);D+=doneFor(k);});
   document.getElementById('count').textContent=D+' of '+T+' tasks complete';
 }
 
+/* ---------- day sheet ---------- */
+let openKey=null;
 function openDay(k){
-  const data=DATA[k];if(!data)return;
+  const data=DATA[k];if(!data||!data.blocks||!data.blocks.length)return;
+  openKey=k;
   const sheet=document.getElementById('sheet');
   let h=`<button class="close" id="closeBtn">Close</button>
     <h3>${longDate(k).split(',')[0]}</h3>
     <div class="date-sub">${longDate(k)}</div>`;
   if(data.note)h+=`<div class="note">${data.note}</div>`;
+  h+=`<div class="sheetactions"><button class="btn tiny primary" data-add="${k}">+ Add event to this day</button></div>`;
   data.blocks.forEach((b,bi)=>{
-    h+=`<div class="blk"><h4><span style="background:${COLOR[b.c]}">${CAT[b.c]}</span>${b.t}</h4>`;
+    h+=`<div class="blk"><h4>
+        <span class="cattag" style="background:${COLOR[b.c]}">${CAT[b.c]}</span>
+        <span class="title">${b.t}</span>
+        <span class="blkedit">
+          <button class="btn tiny" data-edit="${k}|${bi}">Edit</button>
+          <button class="btn tiny danger" data-del="${k}|${bi}">Delete</button>
+        </span></h4>`;
     b.items.forEach((it,ii)=>{
       const id=k+'|'+bi+'|'+ii;
       const on=state[id]?'checked':'';
       h+=`<label class="item ${on?'checked':''}"><input type="checkbox" data-id="${id}" ${on}>
-        <span class="txt">${it[0]}</span><span class="who">${it[1]}</span></label>`;
+        <span class="txt">${it[0]}</span><span class="who">${it[1]||''}</span></label>`;
     });
     h+='</div>';
   });
   sheet.innerHTML=h;
   document.getElementById('panel').classList.add('open');
 }
+function closeDay(){document.getElementById('panel').classList.remove('open');openKey=null;}
 
-buildMonth(document.getElementById('jul'),2026,7,31);
-buildMonth(document.getElementById('aug'),2026,8,31);
-refresh();
+/* ---------- editor modal ---------- */
+let editRef=null; // {k, bi} when editing an existing block; null when adding new
+function itemsToText(items){return items.map(it=>it[1]?`${it[0]} | ${it[1]}`:it[0]).join('\n');}
+function textToItems(txt){
+  return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.indexOf('|');
+    if(i===-1)return [l,''];
+    return [l.slice(0,i).trim(), l.slice(i+1).trim()];
+  });
+}
+function openEditor(ref,presetDate){
+  editRef=ref;
+  document.getElementById('editHeading').textContent=ref?'Edit event':'New event';
+  document.getElementById('deleteBtn').style.display=ref?'':'none';
+  const fDate=document.getElementById('fDate'),fCat=document.getElementById('fCat'),
+        fTitle=document.getElementById('fTitle'),fItems=document.getElementById('fItems'),
+        fNote=document.getElementById('fNote');
+  if(ref){
+    const blk=DATA[ref.k].blocks[ref.bi];
+    fDate.value=ref.k;
+    fCat.value=blk.c;
+    fTitle.value=blk.t;
+    fItems.value=itemsToText(blk.items);
+    fNote.value=DATA[ref.k].note||'';
+  }else{
+    fDate.value=presetDate||'';
+    fCat.value='shelter';
+    fTitle.value='';
+    fItems.value='';
+    fNote.value=presetDate&&DATA[presetDate]?(DATA[presetDate].note||''):'';
+  }
+  document.getElementById('editor').classList.add('open');
+  fTitle.focus();
+}
+function closeEditor(){document.getElementById('editor').classList.remove('open');editRef=null;}
+
+function saveEvent(){
+  const k=document.getElementById('fDate').value;
+  const c=document.getElementById('fCat').value;
+  const t=document.getElementById('fTitle').value.trim();
+  const items=textToItems(document.getElementById('fItems').value);
+  const note=document.getElementById('fNote').value.trim();
+  if(!k){alert('Please choose a date.');return;}
+  if(!t){alert('Please enter an event title.');return;}
+  if(!items.length){alert('Please add at least one checklist item.');return;}
+
+  // moving an edited block to a different date?
+  if(editRef && editRef.k!==k){
+    DATA[editRef.k].blocks.splice(editRef.bi,1);
+    pruneCheckboxes(editRef.k);
+    if(!DATA[editRef.k].blocks.length && !(DATA[editRef.k].note)) delete DATA[editRef.k];
+    editRef=null;
+  }
+  if(!DATA[k])DATA[k]={blocks:[]};
+  if(!DATA[k].blocks)DATA[k].blocks=[];
+
+  if(editRef){
+    DATA[k].blocks[editRef.bi]={c,t,items};
+  }else{
+    DATA[k].blocks.push({c,t,items});
+  }
+  if(note)DATA[k].note=note; else delete DATA[k].note;
+
+  saveData();
+  renderCalendar();
+  closeEditor();
+  openDay(k);
+}
+function deleteEvent(){
+  if(!editRef)return;
+  if(!confirm('Delete this event?'))return;
+  const {k,bi}=editRef;
+  DATA[k].blocks.splice(bi,1);
+  pruneCheckboxes(k);
+  saveData();
+  const still=DATA[k].blocks.length;
+  if(!still && !DATA[k].note) delete DATA[k];
+  renderCalendar();
+  closeEditor();
+  if(still)openDay(k); else closeDay();
+}
+// checkbox ids are date|blockIndex|itemIndex; after block add/remove indices shift,
+// so drop any saved checkbox state for the day and let it rebuild cleanly.
+function pruneCheckboxes(k){
+  Object.keys(state).forEach(id=>{if(id.startsWith(k+'|'))delete state[id];});
+  saveState();
+}
+
+/* ---------- events ---------- */
+loadAll();
+renderCalendar();
+
+document.getElementById('editToggle').addEventListener('click',e=>{
+  document.body.classList.toggle('editing');
+  e.target.classList.toggle('on');
+  e.target.textContent=document.body.classList.contains('editing')?'Done':'Edit';
+});
+document.getElementById('addBtn').addEventListener('click',()=>openEditor(null,openKey||''));
 
 document.addEventListener('click',e=>{
+  // add-to-day button inside sheet
+  const add=e.target.closest('[data-add]');
+  if(add){openEditor(null,add.getAttribute('data-add'));return;}
+  const edit=e.target.closest('[data-edit]');
+  if(edit){const[k,bi]=edit.getAttribute('data-edit').split('|');openEditor({k,bi:+bi});return;}
+  const del=e.target.closest('[data-del]');
+  if(del){const[k,bi]=del.getAttribute('data-del').split('|');openEditor({k,bi:+bi});return;}
+
+  // clicking a day cell
   const cell=e.target.closest('[data-cell]');
-  if(cell&&DATA[cell.getAttribute('data-cell')]){openDay(cell.getAttribute('data-cell'));return;}
-  if(e.target.id==='closeBtn'||e.target.id==='panel'){document.getElementById('panel').classList.remove('open');}
+  if(cell){
+    const k=cell.getAttribute('data-cell');
+    const hasData=DATA[k]&&DATA[k].blocks&&DATA[k].blocks.length;
+    if(hasData){openDay(k);return;}
+    if(document.body.classList.contains('editing')){openEditor(null,k);return;}
+  }
+  if(e.target.id==='closeBtn'||e.target.id==='panel'){closeDay();}
 });
+
+document.getElementById('saveBtn').addEventListener('click',saveEvent);
+document.getElementById('deleteBtn').addEventListener('click',deleteEvent);
+document.getElementById('cancelBtn').addEventListener('click',closeEditor);
+document.getElementById('editor').addEventListener('click',e=>{if(e.target.id==='editor')closeEditor();});
+
 document.addEventListener('change',e=>{
   const cb=e.target.closest('input[type=checkbox]');
   if(!cb)return;
   state[cb.getAttribute('data-id')]=cb.checked;
+  saveState();
   cb.closest('label').classList.toggle('checked',cb.checked);
   refresh();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('panel').classList.remove('open');});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('editor').classList.contains('open')){closeEditor();return;}
+  closeDay();
+});
 </script>
 </body>
 </html>
